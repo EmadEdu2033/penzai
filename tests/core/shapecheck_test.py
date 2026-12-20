@@ -749,5 +749,22 @@ class ShapecheckTest(absltest.TestCase):
       self.assertEqual(res, expected)
 
 
+
+  def test_named_unpack_with_non_string_axis_name(self):
+    # Named axes only need to be hashable, so a non-string axis name should
+    # work where a named shape is unpacked by a dimension variable.
+    non_string_axis = pz.nx.TmpPosAxisMarker()
+    layer = pz.nn.Linear.from_config(
+        "layer",
+        jax.random.key(0),
+        input_axes={"in_axis": 2},
+        output_axes={"out_axis": 3},
+    )
+    result = layer(pz.nx.zeros({"in_axis": 2, non_string_axis: 3}))
+    self.assertEqual(
+        dict(result.named_shape), {non_string_axis: 3, "out_axis": 3}
+    )
+
+
 if __name__ == "__main__":
   absltest.main()
